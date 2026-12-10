@@ -149,7 +149,7 @@ def obtener_partida_del_contexto(interaction):
 
         if (
             partida.get("guild_id") == interaction.guild.id
-            and partida.get("estado") in ("buscando", "en_curso")
+            and partida.get("estado") in ("buscando", "en_curso", "organizada")
             and interaction.channel_id in (
                 partida.get("thread_id"),
                 partida.get("voice_id")
@@ -978,8 +978,7 @@ class CrearPartidaModal(
             try:
 
                 await general_channel.send(
-                    "¿Sed de matanza? ¡Se acaba de publicar una nueva partida en la que puedes satisfacerla!\n"
-                    f"Dirigete al canal <#{canal2_id}> para unirte."
+                    f"Se ha publicado una nueva partida en <#{canal2_id}>\n"
                 )
 
             except discord.HTTPException:
@@ -2426,14 +2425,16 @@ async def eliminar(
 
 @client.tree.command(
     name="enlistar",
-    description="Añade un jugador a la lista tu partida.(HOST)"
+    description="Añade un jugador a la lista tu partida (HOST)"
 )
 @app_commands.describe(
-    jugador="Jugador que deseas añadir"
+    jugador="Jugador que deseas añadir",
+    personaje="Personaje que utilizará el jugador enlistado (OPCIONAL)"
 )
 async def enlistar(
     interaction: discord.Interaction,
-    jugador: discord.Member = None
+    jugador: discord.Member = None,
+    personaje: str = "Invitado por host"
 ):
 
     if interaction.guild is None:
@@ -2491,7 +2492,7 @@ async def enlistar(
     partida["jugadores"].append(
         {
             "user_id": usuario.id,
-            "personaje": "Invitado por host"
+            "personaje": personaje
         }
     )
 
